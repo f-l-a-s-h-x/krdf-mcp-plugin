@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "krdf-mcp",
+  "description": "Polish company registry and financial data in AI clients via MCP (KRS, NIP, profiles, financials, connections, KRS events).",
+  "version": "1.0.0",
+  "license": "MIT",
+  "homepage": "https://github.com/f-l-a-s-h-x/krdf-mcp-plugin",
+  "repository": "https://github.com/f-l-a-s-h-x/krdf-mcp-plugin",
+  "keywords": [
+    "mcp",
+    "poland",
+    "krs",
+    "nip",
+    "companies",
+    "registry",
+    "financials",
+    "pkd"
+  ],
+  "author": {
+    "name": "FlashX",
+    "email": "kontakt@flashx.pl",
+    "url": "https://krdf.pl"
+  }
+}

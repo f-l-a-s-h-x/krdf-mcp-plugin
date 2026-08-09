@@ -1,0 +1,24 @@
+{
+  "name": "krdf-mcp",
+  "description": "Polish company registry and financial data in AI clients via MCP.",
+  "version": "1.0.0",
+  "author": {
+    "name": "FlashX",
+    "email": "kontakt@flashx.pl",
+    "url": "https://krdf.pl"
+  },
+  "keywords": [
+    "mcp",
+    "poland",
+    "krs",
+    "nip",
+    "companies",
+    "registry",
+    "financials",
+    "pkd"
+  ],
+  "logo": "./assets/logo.svg",
+  "primaryColor": "#f59e0b",
+  "homepage": "https://github.com/f-l-a-s-h-x/krdf-mcp-plugin",
+  "repository": "https://github.com/f-l-a-s-h-x/krdf-mcp-plugin"
+}
