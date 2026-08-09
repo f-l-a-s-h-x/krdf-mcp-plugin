@@ -31,7 +31,14 @@ See [docs/tools.md](docs/tools.md) for details.
 2. Enable MCP server **krdf**
 3. **Connect / Authorize** with your KRDF account (OAuth)
 
-### Claude (web, desktop, mobile)
+### Claude Code (CLI — community marketplace)
+
+1. Install from **claude-plugins-community** after publication — see [docs/installation.md](docs/installation.md#claude-code-cli)
+2. Enable plugin **krdf-mcp** in `/plugin`
+3. Authorize MCP server **krdf** (OAuth)
+4. Skill: `/krdf-mcp:krdf-company-intelligence`
+
+### Claude (web, desktop, mobile — Connectors)
 
 1. **Customize → Connectors → Add custom connector** (or find **KRDF MCP** in Connectors Directory after publication)
 2. URL: `https://mcp.krdf.pl/mcp`
@@ -57,9 +64,9 @@ Full per-client steps: [docs/installation.md](docs/installation.md)
 
 ## Development
 
-This repo is an [Agent Plugin](https://agent-plugins.org) manifest pointing at the hosted KRDF MCP server. No local server process is bundled.
+Dual manifest repo: [Agent Plugin](https://agent-plugins.org) (Cursor) + [Claude Code plugin](https://code.claude.com/docs/en/plugins) (CLI marketplace). Structure: [docs/PLUGIN-STRUCTURE.md](docs/PLUGIN-STRUCTURE.md). Submit Claude Code: [docs/SUBMISSION-CLAUDE.md](docs/SUBMISSION-CLAUDE.md).
 
-Local Cursor test:
+### Local test — Cursor
 
 ```powershell
 git clone https://github.com/f-l-a-s-h-x/krdf-mcp-plugin.git
@@ -67,6 +74,16 @@ New-Item -ItemType SymbolicLink -Path "$env:USERPROFILE\.cursor\plugins\local\kr
 ```
 
 Then reload Cursor.
+
+### Local test — Claude Code
+
+```bash
+git clone https://github.com/f-l-a-s-h-x/krdf-mcp-plugin.git
+claude plugin validate ./krdf-mcp-plugin --strict
+claude --plugin-dir ./krdf-mcp-plugin
+```
+
+Enable **krdf-mcp** in `/plugin`, connect MCP **krdf**, run prompts from [docs/TEST-PROMPTS.md](docs/TEST-PROMPTS.md).
 
 ## License
 

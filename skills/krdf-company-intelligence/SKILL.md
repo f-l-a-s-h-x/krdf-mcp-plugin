@@ -4,12 +4,14 @@ description: >-
   KRDF MCP for Polish company data: prospecting segments, KRS/NIP lookup, financials,
   people, KRS events, PKD benchmarks, connections, counterparty risk. Use for ICP lists,
   demo samples (10-20 firms), enrichment, and due diligence. https://mcp.krdf.pl/mcp.
-  OAuth + Premium for data calls. Read references/prospecting-playbook.md for segment paths.
+  OAuth + Premium for data calls. Claude Code: /krdf-mcp:krdf-company-intelligence. Read references/prospecting-playbook.md for segment paths.
 ---
 
 # KRDF Company Intelligence (MCP)
 
 Read-only hosted MCP at **`https://mcp.krdf.pl/mcp`**.
+
+**Claude Code:** install plugin `krdf-mcp`, enable in `/plugin`, invoke skill as `/krdf-mcp:krdf-company-intelligence`.
 
 ## When to use
 

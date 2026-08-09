@@ -45,7 +45,34 @@ Add to `~/.cursor/mcp.json`:
 
 ---
 
+## Claude Code (CLI)
+
+Plugin marketplace path: skill + bundled remote MCP (`.claude-plugin/plugin.json`, `.mcp.json`). Submit: [docs/SUBMISSION-CLAUDE.md](SUBMISSION-CLAUDE.md).
+
+### From community marketplace (after publication)
+
+1. In Claude Code: `/plugin marketplace add anthropics/claude-plugins-community`
+2. `/plugin install krdf-mcp@claude-community`
+3. `/plugin` → enable **KRDF MCP**
+4. Authorize MCP server **krdf** when prompted (OAuth)
+5. Optional skill: `/krdf-mcp:krdf-company-intelligence`
+
+### Local test (before marketplace)
+
+```bash
+git clone https://github.com/f-l-a-s-h-x/krdf-mcp-plugin.git
+cd krdf-mcp-plugin
+claude plugin validate . --strict
+claude --plugin-dir .
+```
+
+Enable plugin in `/plugin`, connect **krdf**, try [TEST-PROMPTS.md](TEST-PROMPTS.md).
+
+---
+
 ## Claude (web, desktop, mobile)
+
+Connectors Directory — remote MCP only (no plugin repo install).
 
 ### Connectors Directory (after publication)
 

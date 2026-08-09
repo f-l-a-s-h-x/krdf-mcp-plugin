@@ -38,7 +38,9 @@ KRS may be passed with or without leading zeros.
 
 ## Decision flow (for AI agents)
 
-See **[skills/krdf-company-intelligence/SKILL.md](../skills/krdf-company-intelligence/SKILL.md)** and **[references/prospecting-playbook.md](../skills/krdf-company-intelligence/references/prospecting-playbook.md)** for prospecting paths (ICP → count → sample → enrich).
+See **[skills/krdf-company-intelligence/SKILL.md](../skills/krdf-company-intelligence/SKILL.md)** and **[references/prospecting-playbook.md](../skills/krdf-company-intelligence/references/prospecting-playbook.md)** for prospecting paths.
+
+Plugin layout (Cursor + Claude Code): **[PLUGIN-STRUCTURE.md](PLUGIN-STRUCTURE.md)**.
 
 ```
 User intent
