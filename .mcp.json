@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "krdf": {
-      "type": "streamable-http",
+      "type": "http",
       "url": "https://mcp.krdf.pl/mcp"
     }
   }

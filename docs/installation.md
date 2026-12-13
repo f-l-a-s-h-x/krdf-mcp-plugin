@@ -1,124 +1,92 @@
-# Installation — KRDF MCP
+# Connect KRDF MCP
 
-Universal MCP URL: **`https://mcp.krdf.pl/mcp`**
-
-All clients use OAuth. You need a KRDF account. **Premium** is required for data tool calls.
-
----
+Use the remote Streamable HTTP endpoint `https://mcp.krdf.pl/mcp` and authorize access through your KRDF account in the browser. OAuth with PKCE handles the connection. Full company data access requires Premium or an eligible Team seat. Custom connections may depend on your AI service plan or workspace permissions. [Plans and limits](../README.md#access-and-limits).
 
 ## Cursor
 
-### From Marketplace (after publication)
-
-1. Open **Customize** in the sidebar
-2. Search **KRDF MCP**
-3. Click **Install**
-4. Enable MCP server **krdf**
-5. **Settings → MCP → krdf → Connect / Authorize**
-6. Use **Agent mode** for MCP tools
-
-### Local test (before marketplace)
-
-```powershell
-$target = "C:\path\to\krdf-mcp-plugin"   # clone or use your local checkout
-$link = "$env:USERPROFILE\.cursor\plugins\local\krdf-mcp"
-New-Item -ItemType Directory -Force -Path (Split-Path $link) | Out-Null
-if (Test-Path $link) { Remove-Item $link -Recurse -Force }
-New-Item -ItemType SymbolicLink -Path $link -Target $target
-```
-
-Reload Cursor → Customize → enable **krdf** → OAuth Connect.
-
-### Manual mcp.json (without plugin)
-
-Add to `~/.cursor/mcp.json`:
+1. Open `~/.cursor/mcp.json` for all projects or `.cursor/mcp.json` for the current project.
+2. Add the `krdf` entry below under `mcpServers`. This is the complete minimal file if you are starting from scratch. Cursor needs the URL only for this direct configuration.
+3. In Cursor's MCP settings, enable `krdf` and select **Connect**. Sign in to KRDF and approve access in the browser.
+4. Return to Cursor, open Agent mode and use one of the [test prompts](TEST-PROMPTS.md).
 
 ```json
 {
   "mcpServers": {
-    "KRDF-MCP": {
+    "krdf": {
       "url": "https://mcp.krdf.pl/mcp"
     }
   }
 }
 ```
 
----
+### Cursor plugin
 
-## Claude Code (CLI)
+To load the bundled skill and server in Cursor, place a copy of the repository at `~/.cursor/plugins/local/krdf-mcp/`. Keep the `.cursor-plugin` directory in that copy, restart Cursor and connect the plugin's KRDF server in MCP settings. [Cursor local plugin guidance](https://forum.cursor.com/t/unable-to-test-or-publish-the-cursor-plugin-for-scalekit/153341/9).
 
-Plugin marketplace path: skill + bundled remote MCP (`.claude-plugin/plugin.json`, `.mcp.json`). Submit: [docs/SUBMISSION-CLAUDE.md](SUBMISSION-CLAUDE.md).
+## Claude Code
 
-### From community marketplace (after publication)
+Run the following command in your project. Add `--scope user` before the server name to make the connection available across your projects.
 
-1. In Claude Code: `/plugin marketplace add anthropics/claude-plugins-community`
-2. `/plugin install krdf-mcp@claude-community`
-3. `/plugin` → enable **KRDF MCP**
-4. Authorize MCP server **krdf** when prompted (OAuth)
-5. Optional skill: `/krdf-mcp:krdf-company-intelligence`
+```sh
+claude mcp add --transport http krdf https://mcp.krdf.pl/mcp
+```
 
-### Local test (before marketplace)
+In a Claude Code session, run `/mcp`, select `krdf` and choose **Authenticate**. Approve access on the KRDF page, then check the connection status in `/mcp`. [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp#authenticate-with-remote-mcp-servers).
 
-```bash
-git clone https://github.com/f-l-a-s-h-x/krdf-mcp-plugin.git
-cd krdf-mcp-plugin
+### Claude Code plugin
+
+Download or clone this repository. From the repository directory, run the commands below to validate the manifest and load the bundled skill and server for the session.
+
+```sh
 claude plugin validate . --strict
 claude --plugin-dir .
 ```
 
-Enable plugin in `/plugin`, connect **krdf**, try [TEST-PROMPTS.md](TEST-PROMPTS.md).
+Open `/mcp` and authorize the KRDF server provided by the plugin. Run `/krdf-mcp:krdf-company-intelligence` to invoke the skill. Choose the direct server setup above or the bundled plugin for a given session to avoid duplicate server entries. [Claude Code plugin development](https://code.claude.com/docs/en/plugins/create).
 
----
+### Claude Code installation from GitHub
 
-## Claude (web, desktop, mobile)
+Run this command inside Claude Code 2.1.275 or later. Then use `/mcp` to authorize the bundled KRDF connection.
 
-Connectors Directory — remote MCP only (no plugin repo install).
+```text
+/plugin install krdf-mcp --marketplace f-l-a-s-h-x/krdf-mcp-plugin
+```
 
-### Connectors Directory (after publication)
+On earlier versions, add the project marketplace and install the plugin in two steps.
 
-1. **Customize → Connectors**
-2. Find **KRDF MCP** → **Connect**
-3. OAuth with KRDF account
+```text
+/plugin marketplace add f-l-a-s-h-x/krdf-mcp-plugin
+/plugin install krdf-mcp@krdf-mcp-plugin
+```
 
-### Custom connector (now)
+[Claude Code install documentation](https://code.claude.com/docs/en/plugins/install).
 
-1. **Customize → Connectors → Add custom connector**
-2. URL: `https://mcp.krdf.pl/mcp`
-3. Transport: Streamable HTTP
-4. **Connect** → OAuth
+## Claude
 
-Works on claude.ai, Claude Desktop, mobile, and Cowork.
+1. In Claude, open **Customize → Connectors → Add → Add custom connector**.
+2. Set the name to **KRDF**, enter `https://mcp.krdf.pl/mcp` and choose **Sign in now** to authorize it.
+3. In a conversation, open the connectors menu and enable KRDF. A workspace admin may need to add the connection for work accounts. [KRDF setup for Claude](https://krdf.pl/en/data-for-ai).
 
----
+## ChatGPT
 
-## ChatGPT (web + desktop)
+1. Open [ChatGPT Plugins](https://chatgpt.com/plugins), select **+** and choose **Add custom MCP server**.
+2. Enter **KRDF** as the name and `https://mcp.krdf.pl/mcp` as the server URL. Select OAuth, review the connection details and create the plugin.
+3. Sign in to KRDF and authorize access when prompted. In a new conversation, type `@`, select KRDF and try a prompt. [ChatGPT setup documentation](https://developers.openai.com/plugins/build/plugins#create-and-test-a-plugin-locally-with-an-mcp-server).
 
-### Plugin Portal (after publication)
+## Other remote MCP clients
 
-Install from the ChatGPT plugin directory when listed.
+Add `https://mcp.krdf.pl/mcp` in your client and select **Streamable HTTP** and **OAuth** if asked. Use the browser sign-in flow. The [OAuth discovery metadata](https://mcp.krdf.pl/.well-known/oauth-authorization-server) advertises dynamic client registration and S256 PKCE.
 
-### Developer mode (now)
+## Verify the connection
 
-1. **Settings → Security and login → Developer mode** (ON)
-2. **Settings → Plugins** (or chatgpt.com/plugins)
-3. Add connector / MCP server URL: `https://mcp.krdf.pl/mcp`
-4. Complete OAuth
+Once connected, ask “Use KRDF MCP to echo the message `krdf-connection-test`.” This checks authorization and tool execution. With Premium or Team, use the [company lookup prompt](TEST-PROMPTS.md#company-lookup) to check data access.
 
-ChatGPT Desktop shares configuration with the web app.
-
----
-
-## After connecting
-
-- Manage connections: https://krdf.pl/account/integrations
-- Revoke access anytime from your KRDF profile
-- Premium: 50 MCP requests per UTC day (shared across clients)
-
-## Troubleshooting
-
-| Issue | Action |
+| Issue | What to check |
 | --- | --- |
-| `authentication_required` | Re-run OAuth Connect in your AI client |
-| `subscription_required` | Activate KRDF Premium at https://krdf.pl/account/subscribe |
-| `rate_limit_exceeded` | Wait until midnight UTC or upgrade plan when available |
-| Cursor tools not visible | Switch to **Agent mode** |
+| The client shows **Needs authentication**, `authentication_required` or HTTP 401 | Open the MCP connection settings and repeat browser authorization. In Claude Code, use `/mcp`. |
+| The server responds with `subscription_required` | Check your active Premium plan or eligible Team seat. [KRDF pricing](https://krdf.pl/en/premium) |
+| The server responds with `rate_limit_exceeded` | The daily pool renews at midnight UTC. [MCP terms](https://krdf.pl/en/mcp-terms) |
+| The custom connection option is missing | Check your client’s plan and workspace settings. A workspace admin may need to enable custom connections. |
+| The server connects but the assistant skips its tools | Enable KRDF in the current conversation, use Agent mode in Cursor and explicitly ask to use KRDF. |
+
+[Manage or revoke connections in KRDF](https://krdf.pl/account/integrations).

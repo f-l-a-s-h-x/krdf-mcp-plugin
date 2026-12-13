@@ -1,205 +1,44 @@
-# Prospecting playbook — KRDF MCP
+# Prospecting with KRDF MCP
 
-Derived from KRDF whitebook *Prospecting własnym produktem*. These are **improvement paths**, not fixed templates. Adapt filters and sample size to the user's ICP.
+Use these recipes to turn a target customer profile into a company count and a shortlist for qualification. Adapt the filters and sample size to the user's needs.
 
-Core loop:
-
-**ICP → count (headline) → search (sample) → enrich (people/events/financials) → present as qualification list**
-
----
-
-## Available filters today (`search_companies` / `count_companies`)
+## Search and count filters
 
 | Filter | Parameter | Example |
 | --- | --- | --- |
-| Branża PKD | `pkd` | `11.05.Z`, `C` (sekcja) |
-| Województwo | `voivodeship` | `mazowieckie` |
-| Miasto | `city` | `Warszawa` |
-| Status | `status` | `active` |
-| Tylko ze sprawozdaniami | `financialStatementsOnly` | `true` |
-| Rok sprawozdania | `financialStatementYear` | `2024` |
-| Min. rok sprawozdania | `minFinancialStatementYear` | `2023` |
-| Przychód min/max PLN | `minTotalIncome`, `maxTotalIncome` | `10000000`, `100000000` |
-| Zysk netto min/max PLN | `minNetProfit`, `maxNetProfit` | `1`, `500000` |
-| Sort (leaderboard) | `sort` | `netProfit:desc`, `totalIncome:desc` |
-| Tekst (nazwa/branża) | `query` | `leasing` |
+| PKD activity | `pkd` | `11.05.Z` or section `C` |
+| Voivodeship or city | `voivodeship`, `city` | `MAZOWIECKIE`, `Warszawa` |
+| Company status | `status` | `active` |
+| Financial statement availability | `financialStatementsOnly` | `true` |
+| Year of latest indexed statement | `financialStatementYear` | `2024` |
+| Earliest allowed latest statement year | `minFinancialStatementYear` | `2023` |
+| Revenue range in PLN | `minTotalIncome`, `maxTotalIncome` | `10000000`, `100000000` |
+| Net profit range in PLN | `minNetProfit`, `maxNetProfit` | `1`, `500000` |
+| Company name or registry identifier | `query` | Name, KRS, NIP or REGON |
+| Result ordering | `sort` | `netProfit:desc`, `totalIncome:desc` |
 
-YoY growth filters are **not** a dedicated search param — derive from `get_financials` when `hasMetrics` spans comparable years.
+For a ranked segment, use an empty `query` with the cohort filters and a `sort`. A filter on the latest statement year can exclude firms with more recent statements. If the task is to rank a company against all available reports from one year, use `get_company_ranking` with that year.
 
-Event filters (zmiana zarządu, kapitał, PKD) are **not** search params — use `get_company_events` on sample companies or after a broad segment search.
+## Build and enrich a shortlist
 
----
+1. Use `count_companies` to size the target cohort.
+2. Use `search_companies` with the same filters and a relevant sort to get a sample. Choose a sample size and follow `offset` when you need more rows.
+3. Use `get_company_people` for the companies whose registered representatives matter. Use `get_financials` to compare revenue or profit over available comparable reporting periods.
+4. For an event-led shortlist, narrow the cohort by static filters first, then use `get_company_events` for shortlisted companies. Use the event dates and the requested time window. Follow `nextOffset` when the first page leaves coverage incomplete.
+5. Present the total, filters, retrieval date, statement years and rows. Treat the list as input for qualification. Describe shared-person links and other registry events as observations that may warrant follow-up.
 
-## Path A — Segment list for outreach (most common)
+For a demo built around one prospect, start with `get_company`, then use `get_company_people`, `get_financials` and `get_company_industry` as relevant. Use the resulting business context to tune the prospect's target segment. For a supplier review, use `assess_counterparty_risk`, `get_company_krz` and `get_company_connections` as relevant to the specific question.
 
-**When:** user needs „ile firm spełnia kryteria” + próbka 10–20 do demo/maila.
+## Starting filters by use case
 
-1. `count_companies` — same filters as final segment → **headline number** for outreach
-2. `search_companies` — same filters, `sort` by scale, `limit` 10–20 → **sample table**
-3. For each row in sample (or top 5 only if quota tight): `get_company_people` → reprezentacja
-
-**Present:** liczba z kroku 1, filtry w plain language, tabela z kroku 2 + rok sprawozdania + `meta.asOf`.
-
-**Do not** claim purchase intent. Frame as „lista do kwalifikacji handlowej”.
-
----
-
-## Path B — Enrich one prospect company (KRDF customer candidate)
-
-**When:** user picked one firm (leasing, software house, agencja) and needs demo segment **for them**.
-
-1. `get_company` — PKD, region, skala, `availableViews`
-2. `get_financials` — ostatnie lata, `analyticalSummaryLast3YearsPl`
-3. `get_company_people` — kto reprezentuje
-4. `get_company_industry` — kontekst branży odbiorcy (optional, 1 credit)
-5. Build ICP filters matching whitebook logic for that vertical (see recipes below)
-6. Run Path A with those filters
-
----
-
-## Path C — Event-based prospecting (agencja B2B, księgowość)
-
-**When:** user wants firms with **recent change**, not only static filters.
-
-1. Start with Path A static segment (smaller region/branża) OR `search_companies` with `query` + financial filters, `limit` 30–50
-2. `get_company_events` on shortlisted companies (`limit` 20)
-3. Surface events with `importance >= 70` or categories: `management_join`, `management_leave`, `share_capital_change`, address/name/PKD changes
-4. Keep only companies with relevant recent signal for the user's window (e.g. last 6–12 months — check event dates)
-
-**Do not** treat an event as proof of buying intent — „sygnał do ręcznej kwalifikacji”.
-
----
-
-## Path D — Counterparty / due diligence
-
-**When:** B2B cooperation, supplier check, not prospecting list.
-
-→ `assess_counterparty_risk` (+ optional `get_company_krz`, `get_company_connections`)
-
-Separate from prospecting — do not mix with outreach sample unless user asks.
-
----
-
-## Vertical recipes (starting filters — adjust with user)
-
-### Leasing — demo segment for a leasing firm
-
-Target **their** end customers (producenci, transport), not other leasing companies.
-
-```
-status: active
-pkd: C                    # sekcja produkcyjna — refine to division/group if user specifies
-voivodeship: mazowieckie  # add second search for podlaskie if needed (2 calls)
-financialStatementsOnly: true
-financialStatementYear: <latest complete year>
-minTotalIncome: 10000000
-maxTotalIncome: 100000000
-minNetProfit: 1
-sort: totalIncome:desc
-limit: 20
-query: ""                 # empty query + sort = leaderboard
-```
-
-Headline: `count_companies` with identical filters.
-
-### Leasing — find leasing firms as KRDF customers
-
-```
-query: leasing
-status: active
-financialStatementsOnly: true
-minTotalIncome: 5000000
-sort: totalIncome:desc
-limit: 20
-```
-
-Then Path B on 1–2 picks to build demo segment for outreach.
-
-### Software house (ERP/MES for production)
-
-```
-status: active
-pkd: C
-minTotalIncome: 20000000
-maxTotalIncome: 200000000
-minNetProfit: 1
-financialStatementsOnly: true
-financialStatementYear: <year>
-voivodeship: mazowieckie | śląskie | wielkopolskie  # one call per region or pick one
-sort: totalIncome:desc
-limit: 20
-```
-
-Sample columns: firma, miasto, PKD, przychód, wynik netto, rok danych → then `get_company_people` for reprezentacja.
-
-### Agencja B2B — segment statyczny
-
-```
-status: active
-city: Warszawa          # or voivodeship
-minTotalIncome: 5000000
-maxTotalIncome: 50000000
-minNetProfit: 500000
-financialStatementsOnly: true
-financialStatementYear: <year>
-pkd: <user branże>
-limit: 20
-```
-
-Optional Path C for „firmy po zmianie w KRS”.
-
-### Księgowość / doradztwo podatkowe
-
-Static base:
-
-```
-status: active
-minTotalIncome: 5000000
-maxTotalIncome: 50000000
-financialStatementsOnly: true
-sort: totalIncome:desc
-limit: 30
-```
-
-Enrich shortlisted with:
-
-- `get_financials` — wzrost przychodów YoY only when `hasMetrics` on ≥2 comparable years (gate on `HasData`, not flags)
-- `get_company_events` — zmiana zarządu/wspólników
-- `get_company_connections` (`expandDepth: 0`) — kilka powiązanych podmiotów
-
----
-
-## Quota-conscious execution
-
-Premium: **50 calls/day UTC** shared across clients.
-
-| Task | Typical calls |
+| Use case | Suggested starting point |
 | --- | --- |
-| Headline + sample 20 | 2 (`count` + `search`) |
-| + people on 5 sample rows | +5 |
-| Full enrich one prospect | 4–8 |
-| Event scan 10 companies | +10 |
+| A leasing provider’s target customers | Active manufacturing firms in Mazowieckie with PLN 10–100 million in revenue, positive net profit and a recent statement. Use `pkd: "C"` or a narrower code. |
+| ERP or manufacturing software buyers | Active manufacturers with PLN 20–200 million in revenue and positive net profit. Run a separate cohort for each target voivodeship if regional counts are needed. |
+| Business services in Warsaw | Active Warsaw companies with PLN 5–50 million in revenue, at least PLN 500,000 in net profit and a recent statement. Apply the customer's target PKD codes. |
+| Accounting or tax advisory | Active companies with PLN 5–50 million in revenue. Look for reported growth or relevant management changes on the shortlist if the user requests those signals. |
+| Regional market context | Use `get_regional_dashboard` with the voivodeship, year and optional PKD section. Pair it with a segment search when the user also needs company names. |
 
-Prefer `count_companies` before large `limit`. For people enrichment, top 5–10 rows usually enough for demo.
+Each data tool call uses one request. A count and a sample generally use two requests, and an individual enrichment step uses one more request per company. [KRDF plan limits](../../../README.md#access-and-limits).
 
----
-
-## Output quality (whitebook rules)
-
-- Every number in outreach must trace to the **exact filter set** and **`meta.asOf`**
-- Always show **financial statement year** used (`financialStatementYear` param)
-- Label registry data vs financial statement data vs contact enrichment
-- Missing fields → `null`, never substitute zero
-- Results = **qualification list**, not confirmed leads
-- Events = **signals to verify**, not automatic sales arguments
-- Never imply KRDF knows a company's needs without contact
-
----
-
-## Regional context (optional)
-
-When user asks about ecosystem / market size in a voivodeship:
-
-→ `get_regional_dashboard` with `region`, `year`, optional `pkdSection`
-
-Use for narrative around a segment, not as replacement for company list.
+Keep missing fields visible and use the financial year attached to each row. Include the relevant evidence and dates for registry events. State assumptions when relating a company characteristic to potential demand.

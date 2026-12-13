@@ -1,0 +1,31 @@
+{
+  "aid": "krdf.pl:krdf-api-index",
+  "name": "KRDF API index",
+  "description": "Discover the KRDF API for Polish company registry and financial data.",
+  "url": "https://raw.githubusercontent.com/f-l-a-s-h-x/krdf-mcp-plugin/main/apis.json",
+  "created": "2026-12-13",
+  "modified": "2026-12-13",
+  "specificationVersion": "0.25",
+  "type": "Index",
+  "tags": ["Companies", "Financials", "KRS", "NIP", "Poland"],
+  "apis": [
+    {
+      "aid": "krdf.pl:krdf-api",
+      "name": "KRDF API",
+      "description": "Access Polish company registry records and financial data via the KRDF REST API.",
+      "baseURL": "https://api.krdf.pl",
+      "humanURL": "https://krdf.pl/api",
+      "properties": [
+        {
+          "type": "OpenAPI",
+          "url": "https://api.krdf.pl/openapi.json"
+        },
+        {
+          "type": "Documentation",
+          "name": "KRDF data for AI",
+          "url": "https://krdf.pl/dane-dla-ai"
+        }
+      ]
+    }
+  ]
+}

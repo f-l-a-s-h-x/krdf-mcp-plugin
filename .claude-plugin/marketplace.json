@@ -1,0 +1,13 @@
+{
+  "name": "krdf-mcp-plugin",
+  "description": "Install the KRDF company intelligence plugin for Claude Code.",
+  "owner": {
+    "name": "FlashX"
+  },
+  "plugins": [
+    {
+      "name": "krdf-mcp",
+      "source": "./"
+    }
+  ]
+}

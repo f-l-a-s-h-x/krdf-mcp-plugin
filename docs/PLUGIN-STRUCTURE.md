@@ -1,64 +1,21 @@
-# Plugin structure — Cursor + Claude Code
+# KRDF MCP plugin structure
 
-This repository ships **one product** with **two marketplace manifest families**. Both point at the same hosted MCP server and share skills/docs.
+The `krdf-mcp` plugin bundles a company intelligence skill and a connection to the hosted KRDF MCP server. The plugin configuration, direct client setup and discovery metadata use the same endpoint, `https://mcp.krdf.pl/mcp`.
 
-## Layout
-
-```
-krdf-mcp-plugin/
-├── .claude-plugin/plugin.json   # Claude Code manifest (community marketplace)
-├── .cursor-plugin/plugin.json   # Cursor branding (logo, primaryColor)
-├── .mcp.json                    # Claude Code MCP transport
-├── mcp.json                     # Cursor Agent Plugin MCP transport (same endpoint)
-├── plugin.json                  # Agent Plugins 1.0.0 root manifest (Cursor)
-├── skills/krdf-company-intelligence/
-│   ├── SKILL.md
-│   └── references/prospecting-playbook.md
-├── assets/logo.svg
-└── docs/
-```
-
-## MCP endpoint (single source of truth)
-
-| Field | Value |
+| Path | Purpose |
 | --- | --- |
-| URL | `https://mcp.krdf.pl/mcp` |
-| Transport | Streamable HTTP (`type`: `streamable-http`) |
-| Auth | OAuth 2.1 + PKCE on first tool use |
-| Premium | Required for `tools/call` |
+| [plugin.json](../plugin.json) | Portable [Agent Plugins](https://agent-plugins.org) package manifest. |
+| [mcp.json](../mcp.json) | Portable MCP configuration with the `streamable-http` transport. |
+| [.cursor-plugin/plugin.json](../.cursor-plugin/plugin.json) | Cursor manifest with a reference to the shared client configuration. |
+| [.claude-plugin/plugin.json](../.claude-plugin/plugin.json) | Claude Code manifest. |
+| [.claude-plugin/marketplace.json](../.claude-plugin/marketplace.json) | Project-maintained Claude Code marketplace configuration. |
+| [.mcp.json](../.mcp.json) | Shared Cursor and Claude Code plugin configuration with the `http` transport. |
+| [server.json](../server.json) | MCP discovery metadata for the remote server. |
+| [apis.json](../apis.json) | Discovery metadata for the separate KRDF REST API, linking to its hosted OpenAPI specification. |
+| [skills/krdf-company-intelligence](../skills/krdf-company-intelligence/SKILL.md) | Skill and reference material for working with KRDF data. |
+| [glama.json](../glama.json) | Maintainer metadata for a Glama source repository claim. |
+| [assets/logo.svg](../assets/logo.svg) | Plugin artwork. |
 
-**Keep in sync:** `.mcp.json` and `mcp.json` must declare the same `mcpServers.krdf` entry. When the endpoint changes, update both in one commit.
+Direct Cursor setup uses a URL-only server entry in `~/.cursor/mcp.json` or `.cursor/mcp.json`. Claude Code uses `--transport http` for its direct CLI setup. All MCP connection paths use the same browser OAuth flow. [Connection and local testing steps](installation.md) · [Test prompts](TEST-PROMPTS.md).
 
-## Cursor vs Claude Code
-
-| Concern | Cursor | Claude Code |
-| --- | --- | --- |
-| Manifest | `plugin.json` + `.cursor-plugin/plugin.json` | `.claude-plugin/plugin.json` |
-| MCP file | `mcp.json` | `.mcp.json` (auto-discovered at plugin root) |
-| Skill invoke | Model-invoked via skill | `/krdf-mcp:krdf-company-intelligence` |
-| Default state | Enabled on install | `defaultEnabled: false` — user enables in `/plugin` |
-| Submit | [cursor.com/marketplace/publish](https://cursor.com/marketplace/publish) | [platform.claude.com/plugins/submit](https://platform.claude.com/plugins/submit) |
-
-## Claude.ai Connectors (separate path)
-
-Claude **web/desktop Connectors Directory** is not this plugin repo — it registers the remote MCP URL only. See [installation.md](installation.md#claude-web-desktop-mobile).
-
-## Local validation
-
-### Claude Code
-
-```bash
-claude plugin validate ./krdf-mcp-plugin --strict
-claude --plugin-dir ./krdf-mcp-plugin
-```
-
-In session: enable plugin in `/plugin`, authorize **krdf** MCP, run `/krdf-mcp:krdf-company-intelligence` or ask a KRS lookup.
-
-### Cursor
-
-Symlink to `~/.cursor/plugins/local/krdf-mcp` — see [installation.md](installation.md#local-test-before-marketplace).
-
-## Reviewer assets
-
-- Test prompts: [TEST-PROMPTS.md](TEST-PROMPTS.md)
-- Submit checklist: [SUBMISSION-CLAUDE.md](SUBMISSION-CLAUDE.md)
+The plugin and MCP discovery metadata are at version **1.1.0**. Keep the endpoint and plugin versions aligned when editing the manifests and discovery metadata. [Package validation and distribution](DISTRIBUTION.md) · [Claude Code release checks](SUBMISSION-CLAUDE.md).

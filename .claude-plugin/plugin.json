@@ -2,16 +2,17 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "krdf-mcp",
   "displayName": "KRDF MCP",
-  "description": "Polish company registry and financial data in Claude Code via hosted MCP: KRS/NIP search, financials, people, KRS events, PKD benchmarks, prospecting segments, counterparty risk. OAuth at mcp.krdf.pl. KRDF Premium required for data calls.",
-  "version": "1.0.0",
+  "description": "Polish company registry and financial data via MCP: KRS/NIP search, company profiles, financials, ownership and registry events. Connect using your KRDF account.",
+  "version": "1.1.0",
   "license": "MIT",
   "author": {
     "name": "FlashX",
     "email": "kontakt@flashx.pl",
     "url": "https://krdf.pl"
   },
-  "homepage": "https://krdf.pl",
+  "homepage": "https://krdf.pl/dane-dla-ai",
   "repository": "https://github.com/f-l-a-s-h-x/krdf-mcp-plugin",
+  "privacyPolicyUrl": "https://krdf.pl/privacy-policy",
   "keywords": [
     "mcp",
     "poland",
@@ -23,6 +24,5 @@
     "pkd",
     "prospecting",
     "due-diligence"
-  ],
-  "defaultEnabled": false
+  ]
 }
